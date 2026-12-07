@@ -1,0 +1,55 @@
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: transparent; overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+}
+/* Browser preview only (npm run dev without Tauri) */
+body.dev { background: linear-gradient(#8fd3ff 0%, #d9f1ff 70%, #6bbf59 70%, #6bbf59 100%); }
+
+#stage { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+
+.pet, .shadow {
+  position: absolute; left: 0; top: 0;
+  image-rendering: pixelated; will-change: transform; display: none;
+}
+.pet { pointer-events: auto; cursor: grab; touch-action: none; }
+.pet.held { cursor: grabbing; }
+.shadow { pointer-events: none; }
+
+/* ---------- speech bubble ---------- */
+.bubble-wrap { position: absolute; left: 0; top: 0; display: none; will-change: transform; pointer-events: none; }
+.bubble {
+  --ink: #14172b; --paper: #fffdf4;
+  position: relative; box-sizing: border-box;
+  min-width: 64px; max-width: 280px; padding: 10px 12px;
+  background: var(--paper); color: var(--ink);
+  font: 10px/1.8 'Press Start 2P', monospace;
+  box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink);
+  transform-origin: var(--tx, 24px) 100%;
+  pointer-events: auto; cursor: pointer; opacity: 0;
+}
+/* stair-step tail pointing at the penguin */
+.bubble::after {
+  content: ''; position: absolute; left: var(--tx, 24px); bottom: -4px; width: 8px; height: 4px;
+  background: var(--paper); box-shadow: -4px 0 0 var(--ink), 8px 0 0 var(--ink);
+}
+.bubble::before {
+  content: ''; position: absolute; left: var(--tx, 24px); bottom: -8px; width: 4px; height: 4px;
+  background: var(--paper); box-shadow: -4px 0 0 var(--ink), 4px 0 0 var(--ink), 0 4px 0 0 var(--ink);
+}
+.bubble.in  { animation: pop-in .26s cubic-bezier(.2, .9, .3, 1.25) forwards; }
+.bubble.out { animation: pop-out .16s ease-in forwards; }
+@keyframes pop-in  { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes pop-out { from { transform: scale(1); opacity: 1; } to { transform: scale(.6); opacity: 0; } }
+
+.bubble .rest { visibility: hidden; }
+.bubble .btns { display: flex; gap: 8px; margin-top: 10px; }
+.bubble .btns:empty { display: none; }
+.bubble button {
+  font: inherit; color: var(--ink); background: #ffb21f; border: 0; padding: 6px 8px; cursor: pointer;
+  box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink);
+}
+.bubble button:hover { background: #ffd166; }
+.bubble button:active { transform: translateY(2px); }
+
+@media (prefers-reduced-motion: reduce) { .bubble.in, .bubble.out { animation-duration: .01s; } }
